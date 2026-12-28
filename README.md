@@ -1,5 +1,16 @@
-# Altruistic Collateral Provider API
-
+# Altruistic Collateral Provider API 
+def diff_series(terminal_rows, primary_rows, tol=1e-6):
+    primary_map = {r["date"]: float(r["value"]) for r in primary_rows}
+    mismatches = []
+    for r in terminal_rows:
+        d = r["date"]
+        if d not in primary_map:
+            mismatches.append((d, "MISSING_IN_PRIMARY", r["value"], None))
+            continue
+        delta = float(r["value"]) - primary_map[d]
+        if abs(delta) > tol:
+            mismatches.append((d, "VALUE_DIFF", r["value"], primary_map[d]))
+    return mismatches
 A small Django + DRF service that signs Cardano transactions using a shared
 collateral UTxO. Users build their smart-contract transaction including this
 provider's collateral UTxO and PKH, POST the CBOR to `/collateral`, and get
